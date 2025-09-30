@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "15870973355",
+    "project_id": "caunt-e3cdf",
+    "storage_bucket": "caunt-e3cdf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:15870973355:android:c00176ddc757c721896eee",
+        "android_client_info": {
+          "package_name": "com.example.caunt_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDkCJxi67mYaW40ncC6LLuViIklVJKjTAE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
