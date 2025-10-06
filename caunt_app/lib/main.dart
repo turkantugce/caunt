@@ -117,130 +117,409 @@ class _HomeContentState extends State<HomeContent> {
   @override
   Widget build(BuildContext context) {
     String todayStr = DateFormat("d MMMM y", "tr_TR").format(DateTime.now());
+    String dayOfWeek = DateFormat("EEEE", "tr_TR").format(DateTime.now());
 
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
+    return Scaffold(
+      backgroundColor: Colors.grey[50],
+      body: SafeArea(
         child: Column(
           children: [
-            // ÜSTTE TARİH + MAKRO DEĞERLER
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  todayStr,
-                  style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.bold),
+            // HEADER
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Colors.green[700]!, Colors.green[500]!],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _macroCard('Protein', _summary['protein'] ?? 0,
-                        Colors.orange, Ionicons.egg_outline),
-                    _macroCard('Karbonhidrat', _summary['carbs'] ?? 0,
-                        Colors.blue, Ionicons.pizza_outline),
-                    _macroCard('Yağ', _summary['fat'] ?? 0, Colors.red,
-                        Ionicons.flask_outline),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-
-            // ORTADA BÜYÜK DAİRE
-            Expanded(
-              child: Center(
-                child: Container(
-                  width: 260,
-                  height: 260,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.green[100],
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.green.withOpacity(0.3),
-                        blurRadius: 10,
-                        offset: const Offset(0, 5),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            dayOfWeek,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.white.withOpacity(0.9),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            todayStr,
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Ionicons.calendar_outline,
+                          color: Colors.white,
+                        ),
                       ),
                     ],
                   ),
-                  child: Center(
-                    child: Text(
-                      "toplam kalori:\n${_summary['calories']?.round() ?? 0} kcal",
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87),
+                  const SizedBox(height: 24),
+                  // Kalori Kartı
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 15,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.orange[50],
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                Ionicons.flame,
+                                color: Colors.orange[700],
+                                size: 28,
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Toplam Kalori',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  '${_summary['calories']?.round() ?? 0} kcal',
+                                  style: TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.grey[900],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                        // Makro Değerler
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _macroIndicator(
+                                'Protein',
+                                _summary['protein'] ?? 0,
+                                Colors.red,
+                              ),
+                            ),
+                            Container(
+                              width: 1,
+                              height: 40,
+                              color: Colors.grey[200],
+                            ),
+                            Expanded(
+                              child: _macroIndicator(
+                                'Karb.',
+                                _summary['carbs'] ?? 0,
+                                Colors.blue,
+                              ),
+                            ),
+                            Container(
+                              width: 1,
+                              height: 40,
+                              color: Colors.grey[200],
+                            ),
+                            Expanded(
+                              child: _macroIndicator(
+                                'Yağ',
+                                _summary['fat'] ?? 0,
+                                Colors.purple,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
+                ],
+              ),
+            ),
+
+            // CONTENT
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Bugünkü Yemekler',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.grey[800],
+                          ),
+                        ),
+                        if (_dailyLogs.isNotEmpty)
+                          Text(
+                            '${_dailyLogs.length} öğün',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Expanded(
+                      child: _dailyLogs.isEmpty
+                          ? Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(24),
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey[100],
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      Ionicons.restaurant_outline,
+                                      size: 64,
+                                      color: Colors.grey[400],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 24),
+                                  Text(
+                                    'Henüz yemek eklenmedi',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.grey[700],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'Yemek eklemek için aşağıdaki butona tıklayın',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.grey[600],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : ListView.builder(
+                              itemCount: _dailyLogs.length,
+                              itemBuilder: (context, index) {
+                                final log = _dailyLogs[index];
+                                return Container(
+                                  margin: const EdgeInsets.only(bottom: 12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(16),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.05),
+                                        blurRadius: 10,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: ListTile(
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 8,
+                                    ),
+                                    leading: Container(
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        color: Colors.green[50],
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Icon(
+                                        Ionicons.restaurant,
+                                        color: Colors.green[700],
+                                        size: 24,
+                                      ),
+                                    ),
+                                    title: Text(
+                                      log['food_name'] ?? 'Bilinmeyen',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                    subtitle: Padding(
+                                      padding: const EdgeInsets.only(top: 4),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Ionicons.flame,
+                                            size: 14,
+                                            color: Colors.orange[700],
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            '${log['total_calories']?.round() ?? 0} kcal',
+                                            style: TextStyle(
+                                              color: Colors.grey[600],
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            '• ${log['quantity']} ${log['unit_name']}',
+                                            style: TextStyle(
+                                              color: Colors.grey[600],
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    trailing: Container(
+                                      decoration: BoxDecoration(
+                                        color: Colors.red[50],
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: IconButton(
+                                        icon: Icon(
+                                          Ionicons.trash,
+                                          color: Colors.red[700],
+                                          size: 20,
+                                        ),
+                                        onPressed: () async {
+                                          await DatabaseHelper.instance
+                                              .deleteDailyLog(log['id'] as int);
+                                          _loadData();
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
                 ),
               ),
             ),
 
-            // ALTTA LİSTE + BUTON
-            Expanded(
-              child: Column(
-                children: [
-                  Expanded(
-                    child: _dailyLogs.isEmpty
-                        ? const Center(
-                            child: Text(
-                              "Henüz yemek eklenmedi\nYemek eklemek için butona tıklayın",
-                              textAlign: TextAlign.center,
-                              style:
-                                  TextStyle(fontSize: 16, color: Colors.grey),
-                            ),
-                          )
-                        : ListView.builder(
-                            itemCount: _dailyLogs.length,
-                            itemBuilder: (context, index) {
-                              final log = _dailyLogs[index];
-                              return Card(
-                                margin: const EdgeInsets.symmetric(vertical: 6),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12)),
-                                child: ListTile(
-                                  leading:
-                                      const Icon(Ionicons.restaurant_outline),
-                                  title: Text(
-                                      "${log['food_name'] ?? 'Bilinmeyen'} - ${log['total_calories']?.round() ?? 0} kcal"),
-                                  subtitle: Text(
-                                      "${log['quantity']} ${log['unit_name']}"),
-                                  trailing: IconButton(
-                                    icon: const Icon(Ionicons.trash_outline,
-                                        color: Colors.red),
-                                    onPressed: () async {
-                                      await DatabaseHelper.instance
-                                          .deleteDailyLog(log['id'] as int);
-                                      _loadData();
-                                    },
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                  ),
-                  const SizedBox(height: 12),
-                  ElevatedButton.icon(
-                    onPressed: () async {
-                      await Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) => const FoodSearchScreen()));
-                      _loadData();
-                    },
-                    icon: const Icon(Ionicons.add_circle_outline),
-                    label: const Text("Yemek Ekle"),
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 50),
+            // FAB BUTTON
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: ElevatedButton(
+                  onPressed: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const FoodSearchScreen(),
+                      ),
+                    );
+                    _loadData();
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green[700],
+                    foregroundColor: Colors.white,
+                    elevation: 4,
+                    shadowColor: Colors.green.withOpacity(0.4),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                  )
-                ],
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Ionicons.add_circle, size: 24),
+                      SizedBox(width: 12),
+                      Text(
+                        'Yemek Ekle',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            )
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _macroIndicator(String label, double value, Color color) {
+    return Column(
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            color: Colors.grey[600],
+          ),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              '${value.round()}g',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.grey[900],
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 

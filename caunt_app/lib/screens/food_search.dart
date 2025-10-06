@@ -80,7 +80,6 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
       for (final u in units) unitList.add(u['unit_name'] as String);
     }
 
-    // Varsayılan birimler
     if (!unitList.contains('adet')) unitList.add('adet');
     if (!unitList.contains('gram')) unitList.add('gram');
     if (!unitList.contains('kase')) unitList.add('kase');
@@ -92,56 +91,154 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (context) {
         return StatefulBuilder(
           builder: (BuildContext context, StateSetter setModalState) {
-            return Padding(
+            return Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              ),
               padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).viewInsets.bottom,
-                left: 16,
-                right: 16,
-                top: 16,
+                bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+                left: 24,
+                right: 24,
+                top: 24,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[300],
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.green[50],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Ionicons.restaurant,
+                          color: Colors.green[700],
+                          size: 24,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              food['name'],
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              '${(food['calories'] ?? 0).toStringAsFixed(1)} kcal / 100g',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
                   Text(
-                    food['name'],
-                    style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.bold),
-                    textAlign: TextAlign.center,
+                    'Birim Seçin',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.grey[700],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.grey[50],
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey[300]!),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: selectedUnit,
+                        isExpanded: true,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        borderRadius: BorderRadius.circular(12),
+                        items: unitList
+                            .map((u) => DropdownMenuItem(
+                                  value: u,
+                                  child: Text(u),
+                                ))
+                            .toList(),
+                        onChanged: (v) {
+                          if (v == null) return;
+                          setModalState(() => selectedUnit = v);
+                        },
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 16),
-                  DropdownButtonFormField<String>(
-                    value: selectedUnit,
-                    decoration: const InputDecoration(
-                      labelText: 'Birim',
-                      border: OutlineInputBorder(),
+                  Text(
+                    'Miktar',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.grey[700],
                     ),
-                    items: unitList
-                        .map((u) => DropdownMenuItem(value: u, child: Text(u)))
-                        .toList(),
-                    onChanged: (v) {
-                      if (v == null) return;
-                      setModalState(() => selectedUnit = v);
-                    },
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 8),
                   TextField(
                     controller: quantityController,
                     keyboardType:
-                        TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                      labelText: 'Miktar',
-                      border: OutlineInputBorder(),
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: Colors.grey[50],
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.grey[300]!),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.grey[300]!),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.green[700]!),
+                      ),
+                      contentPadding: const EdgeInsets.all(16),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 24),
                   SizedBox(
                     width: double.infinity,
-                    child: ElevatedButton.icon(
-                      icon: const Icon(Ionicons.add_circle_outline),
-                      label: const Text('Ekle'),
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.green[700],
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        elevation: 0,
+                      ),
                       onPressed: () async {
                         final quantity = double.tryParse(
                                 quantityController.text.replaceAll(',', '.')) ??
@@ -149,8 +246,14 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
 
                         if (quantity <= 0) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content: Text('Geçerli bir miktar giriniz.')),
+                            SnackBar(
+                              content:
+                                  const Text('Geçerli bir miktar giriniz.'),
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
                           );
                           return;
                         }
@@ -161,8 +264,13 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
 
                         if (userId == null) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content: Text('Kullanıcı bulunamadı')),
+                            SnackBar(
+                              content: const Text('Kullanıcı bulunamadı'),
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
                           );
                           return;
                         }
@@ -178,17 +286,51 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
 
                           Navigator.of(context).pop();
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Besin eklendi.')),
+                            SnackBar(
+                              content: Row(
+                                children: [
+                                  Icon(Ionicons.checkmark_circle,
+                                      color: Colors.white),
+                                  const SizedBox(width: 12),
+                                  const Text('Besin eklendi'),
+                                ],
+                              ),
+                              backgroundColor: Colors.green[700],
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
                           );
                         } catch (e) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Hata: $e')),
+                            SnackBar(
+                              content: Text('Hata: $e'),
+                              backgroundColor: Colors.red[700],
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
                           );
                         }
                       },
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Ionicons.add_circle_outline),
+                          SizedBox(width: 8),
+                          Text(
+                            'Ekle',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 8),
                 ],
               ),
             );
@@ -199,30 +341,45 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
   }
 
   Widget _buildCategoryChips() {
-    if (_loadingCategories)
+    if (_loadingCategories) {
       return const Center(child: CircularProgressIndicator());
-    if (_categories.isEmpty)
-      return const Center(
-          child: Padding(
-        padding: EdgeInsets.all(16.0),
-        child: Text('Henüz hiç yemek eklenmemiş'),
-      ));
+    }
+    if (_categories.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Text(
+            'Henüz hiç yemek eklenmemiş',
+            style: TextStyle(color: Colors.grey[600]),
+          ),
+        ),
+      );
+    }
 
     return SizedBox(
-      height: 60,
+      height: 50,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: _categories.length,
         itemBuilder: (context, index) {
           final category = _categories[index];
           final isSelected = _selectedCategoryId == category['id'];
 
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4.0),
+            padding: const EdgeInsets.only(right: 8.0),
             child: FilterChip(
               label: Text(category['name']),
               selected: isSelected,
               selectedColor: Colors.green[100],
+              checkmarkColor: Colors.green[700],
+              backgroundColor: Colors.grey[100],
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: BorderSide(
+                  color: isSelected ? Colors.green[700]! : Colors.transparent,
+                ),
+              ),
               onSelected: (selected) {
                 if (selected) {
                   _loadFoodsByCategory(category['id'] as int);
@@ -246,13 +403,16 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     final displayList = _searching ? _searchResults : _foods;
 
     if (_selectedCategoryId == null && !_searching) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Ionicons.fast_food_outline, size: 64, color: Colors.grey),
-            SizedBox(height: 16),
-            Text('Bir kategori seçin veya arama yapın'),
+            Icon(Ionicons.fast_food_outline, size: 80, color: Colors.grey[400]),
+            const SizedBox(height: 16),
+            Text(
+              'Bir kategori seçin veya arama yapın',
+              style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+            ),
           ],
         ),
       );
@@ -267,11 +427,15 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Ionicons.search_circle_outline, size: 64, color: Colors.grey),
+            Icon(Ionicons.search_circle_outline,
+                size: 80, color: Colors.grey[400]),
             const SizedBox(height: 16),
-            Text(_searching
-                ? 'Arama sonucu bulunamadı'
-                : 'Bu kategoride yemek bulunamadı'),
+            Text(
+              _searching
+                  ? 'Arama sonucu bulunamadı'
+                  : 'Bu kategoride yemek bulunamadı',
+              style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+            ),
           ],
         ),
       );
@@ -280,21 +444,61 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     return ListView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(16),
       itemCount: displayList.length,
       itemBuilder: (context, index) {
         final food = displayList[index];
-        return Card(
-          margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
           child: ListTile(
-            title: Text(food['name'] ?? ''),
-            subtitle: Text(
-                '${(food['calories'] ?? 0).toStringAsFixed(1)} kcal / 100g'),
-            trailing: IconButton(
-              icon:
-                  const Icon(Ionicons.add_circle_outline, color: Colors.green),
-              onPressed: () => _openAddSheet(food),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            leading: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.green[50],
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child:
+                  Icon(Ionicons.restaurant, color: Colors.green[700], size: 24),
+            ),
+            title: Text(
+              food['name'] ?? '',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(
+                children: [
+                  Icon(Ionicons.flame, size: 14, color: Colors.orange[700]),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${(food['calories'] ?? 0).toStringAsFixed(1)} kcal / 100g',
+                    style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+            trailing: Container(
+              decoration: BoxDecoration(
+                color: Colors.green[50],
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: IconButton(
+                icon: Icon(Ionicons.add_circle, color: Colors.green[700]),
+                onPressed: () => _openAddSheet(food),
+              ),
             ),
           ),
         );
@@ -305,49 +509,69 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Yemek Ekle')),
+      backgroundColor: Colors.grey[50],
+      appBar: AppBar(
+        title: const Text(
+          'Yemek Ekle',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+      ),
       body: Column(
         children: [
-          // Arama çubuğu
           Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: const EdgeInsets.all(16.0),
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                prefixIcon: const Icon(Ionicons.search_outline),
+                filled: true,
+                fillColor: Colors.white,
                 hintText: 'Yemek ara...',
+                hintStyle: TextStyle(color: Colors.grey[400]),
+                prefixIcon:
+                    Icon(Ionicons.search_outline, color: Colors.grey[600]),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Ionicons.close_circle_outline),
+                        icon: Icon(Ionicons.close_circle,
+                            color: Colors.grey[600]),
                         onPressed: () {
                           _searchController.clear();
                           _searchFoods('');
                         },
                       )
                     : null,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
+                ),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               ),
               onChanged: _searchFoods,
             ),
           ),
-          // Kategori seçim bölümü
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
+            padding: const EdgeInsets.only(bottom: 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.0),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Text(
                     'Kategoriler',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey[800],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 _buildCategoryChips(),
               ],
             ),
           ),
-          // Yemek listesi
           Expanded(
             child: SingleChildScrollView(child: _buildFoodsList()),
           ),
